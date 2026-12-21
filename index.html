@@ -67,6 +67,10 @@ button,[role="button"]{min-height:44px}
 .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
 .btn:active{transform:scale(.98)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip-group{margin-top:20px}
+.chip-label{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.chip-label.vr{color:var(--violet)}
+.chip-group .chips{margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:11px 15px;border-radius:999px;font-size:.94rem;line-height:1.4;font-weight:700;cursor:pointer;min-height:44px}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -564,7 +568,7 @@ button,input,select,textarea,a[href]{scroll-margin-bottom:110px}
       <button class="btn btn-red" id="suggestBtn">Find my prompt →</button>
     </div>
 
-    <div class="chips" id="quickChips" aria-label="Common tasks"></div>
+    <div class="chip-group"><div class="chip-label">📸 Photography</div><div class="chips" id="quickChips" aria-label="Common photography tasks"></div></div><div class="chip-group"><div class="chip-label vr">🌌 VR World Building</div><div class="chips" id="vrChips" aria-label="VR world building tasks"></div></div>
 
     <div class="result" id="resultBox" aria-live="polite"></div>
   </section>
@@ -1147,35 +1151,23 @@ result:"One complete script file that compiles in Udon, plus the wiring steps �
 
 var CATEGORIES=["All","Photoshop","Editing","Image AI","Marketing","Booking","Business","Planning","VR World Builders","After Dark"];
 var LEVELS=["All","Beginner","Intermediate","Pro"];
-var QUICK_TASKS=[
+QUICK_TASKS=[
 "Remove people from the background of a wedding photo",
 "Make skin look natural, not plastic",
 "Write a caption that books clients",
 "Reply to a price inquiry",
 "Fix a dark, underexposed photo",
-"Client says it's too expensive",
 "Poses for a shy client",
 "Turn one shoot into a week of posts",
-"Follow up when a client goes quiet",
 "Make a shot list",
 "Restore an old family photo",
-"Build a wedding day timeline",
-"Plan for bad weather on shoot day",
-"Get export settings for delivery and Instagram",
-"Product photo on a white background",
-"Make a double exposure portrait",
-"Fix a blink in a group photo",
-"Make a promo poster with readable text",
-"Split an image into editable layers",
-"Make only one change to a photo",
-"Write a session prep email",
-"Product hero that keeps the label exact",
+"Product photo on a white background"
+];
+var VR_TASKS=[
 "Write a VRChat UdonSharp script",
 "Fix Quest performance in my VR world",
 "Plan a VR world concept",
-"Write an Altspace world script",
 "Fix late joiner sync in VRChat",
-"Plan a VR event night runbook",
 "Port my world to another platform"
 ];
 
@@ -1362,13 +1354,14 @@ function showRunner(id){
   renderSuggestion(p.tasks[0]||p.title);
 }
 
-/* quick chips */
-var chipsEl=document.getElementById("quickChips");
-QUICK_TASKS.forEach(function(t){
+/* quick chips — photography and VR world building kept in separate groups */
+function addChip(el,t){
   var b=document.createElement("button"); b.className="chip"; b.textContent=t;
   b.onclick=function(){ document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")}); b.classList.add("active"); document.getElementById("taskInput").value=t; renderSuggestion(t); };
-  chipsEl.appendChild(b);
-});
+  el.appendChild(b);
+}
+QUICK_TASKS.forEach(function(t){ addChip(document.getElementById("quickChips"),t); });
+VR_TASKS.forEach(function(t){ addChip(document.getElementById("vrChips"),t); });
 document.getElementById("suggestBtn").onclick=function(){
   var v=document.getElementById("taskInput").value.trim();
   if(!v){ toast("Type what you're trying to do first — or tap a task below"); document.getElementById("taskInput").focus(); return; }
